@@ -1,0 +1,14 @@
+
+{
+  "name": "saa-voice-system",
+  "version": "1.0.0",
+  "description": "SAA Voice System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.3"
+  }
+}

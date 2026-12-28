@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAA VOICE SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:'Cairo',sans-serif;
+    background:#090914;
+    color:#fff;
+    min-height:100vh;
+}
+header{
+    padding:22px 7%;
+    border-bottom:1px solid #29243e;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{font-size:23px;font-weight:900;color:#a78bfa}
+.status{font-size:12px;color:#a7f3d0}
+.container{max-width:850px;margin:45px auto;padding:20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:38px;margin:0;color:#fff}
+.hero p{color:#9994ae}
+.card{
+    background:#151323;
+    border:1px solid #302a48;
+    border-radius:18px;
+    padding:25px;
+    margin-bottom:20px;
+}
+h2{font-size:19px;margin:0 0 15px}
+label{display:block;color:#b9b3ca;font-size:13px;margin-bottom:8px}
+input{
+    width:100%;
+    padding:14px;
+    background:#0c0b17;
+    border:1px solid #39324f;
+    border-radius:10px;
+    color:white;
+    font-family:inherit;
+    outline:none;
+}
+input:focus{border-color:#8b5cf6}
+button{
+    border:0;
+    border-radius:10px;
+    padding:13px 18px;
+    font-family:inherit;
+    font-weight:800;
+    cursor:pointer;
+    color:white;
+    background:#7045d8;
+    transition:.2s;
+}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:100%;margin-top:12px}
+.secondary{background:#29243d}
+.danger{background:#a83250}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1}
+.code{
+    text-align:center;
+    font-size:36px;
+    font-weight:900;
+    letter-spacing:8px;
+    color:#c4b5fd;
+    background:#0c0b17;
+    border:1px dashed #7657bd;
+    border-radius:12px;
+    padding:15px;
+    margin:15px 0;
+    direction:ltr;
+}
+.info{
+    background:#0c0b17;
+    padding:13px;
+    border-radius:10px;
+    color:#b8b1ca;
+    font-size:13px;
+    margin-top:12px;
+}
+.statusline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #29243e;font-size:14px}
+.statusline:last-child{border:0}
+.value{color:#c4b5fd}
+#message{margin-top:15px;font-size:13px;text-align:center;color:#c4b5fd}
+.hidden{display:none}
+footer{text-align:center;color:#69647b;font-size:12px;padding:25px}
+@media(max-width:600px){
+    .hero h1{font-size:28px}
+    header{padding:18px}
+    .container{margin:20px auto}
+    .row{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">SAA VOICE</div>
+    <div class="status" id="serverStatus">● جاري الاتصال</div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>نظام الصوت SAA</h1>
+        <p>تواصل صوتياً مع اللاعبين من خلال كود الاتصال الخاص بك.</p>
+    </section>
+
+    <section class="card">
+        <h2>ربط حساب Roblox</h2>
+        <label for="username">اسم المستخدم في Roblox</label>
+        <input id="username" maxlength="20" placeholder="اكتب اسم Roblox">
+        <button class="primary" id="linkButton" onclick="linkAccount()">ربط الحساب</button>
+        <div class="info" id="accountInfo">لم يتم ربط حساب حتى الآن.</div>
+    </section>
+
+    <section class="card">
+        <h2>إنشاء اتصال صوتي</h2>
+        <p style="color:#9994ae;font-size:13px">أنشئ كوداً وشاركه مع اللاعب الآخر للانضمام إلى الجلسة.</p>
+        <button class="primary" id="createButton" onclick="createCode()">إنشاء كود جديد</button>
+        <div id="createdArea" class="hidden">
+            <div class="code" id="createdCode">------</div>
+            <div class="info" id="codeInfo"></div>
+            <button class="primary secondary" onclick="copyCode()">نسخ الكود</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>الانضمام بكود</h2>
+        <label for="joinCode">أدخل كود اللاعب</label>
+        <input id="joinCode" maxlength="6" inputmode="numeric" placeholder="000000">
+        <button class="primary" id="joinButton" onclick="joinCode()">انضمام</button>
+    </section>
+
+    <section class="card">
+        <h2>التحكم بالصوت</h2>
+
+        <div class="statusline">
+            <span>حالة الاتصال</span>
+            <span class="value" id="connectionStatus">غير متصل</span>
+        </div>
+
+        <div class="statusline">
+            <span>حالة المايك</span>
+            <span class="value" id="micStatus">متوقف</span>
+        </div>
+
+        <div class="statusline">
+            <span>الصوت الوارد</span>
+            <span class="value" id="audioStatus">لا يوجد صوت</span>
+        </div>
+
+        <div class="row">
+            <button id="micButton" onclick="toggleMic()" disabled>تشغيل المايك</button>
+            <button class="danger" onclick="disconnect()">قطع الاتصال</button>
+        </div>
+
+        <audio id="remoteAudio" autoplay playsinline></audio>
+        <div class="info">يحتاج المتصفح إلى إذن استخدام المايك. استخدم الموقع عبر HTTPS أو localhost.</div>
+    </section>
+
+    <div id="message"></div>
+
+</main>
+
+<footer>
+    SAA VOICE SYSTEM © 2026
+</footer>
+
+<script>
+const API = "";
+let account = null;
+let currentCode = "";
+let sessionId = "";
+let socket = null;
+let peer = null;
+let localStream = null;
+let remoteStream = null;
+let isInitiator = false;
+let connected = false;
+
+const $ = id => document.getElementById(id);
+
+function message(text, error = false) {
+    $("message").textContent = text;
+    $("message").style.color = error ? "#fb7185" : "#c4b5fd";
+}
+
+async function api(path, body) {
+    const response = await fetch(API + path, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || "حدث خطأ");
+    }
+
+    return data;
+}
+
+// ===================================
+// SERVER STATUS
+// ===================================
+
+async function checkServer() {
+    try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+
+        $("serverStatus").textContent =
+            data.success ? "● السيرفر متصل" : "● السيرفر غير متصل";
+
+        $("serverStatus").style.color =
+            data.success ? "#86efac" : "#fb7185";
+
+    } catch {
+        $("serverStatus").textContent = "● السيرفر غير متصل";
+        $("serverStatus").style.color = "#fb7185";
+    }
+}
+
+// ===================================
+// ROBLOX ACCOUNT
+// ===================================
+
+async function linkAccount() {
+    const username = $("username").value.trim();
+
+    if (!username) {
+        return message("اكتب اسم Roblox أولاً", true);
+    }
+
+    $("linkButton").disabled = true;
+
+    try {
+        const data = await api("/api/link", {username});
+
+        account = data.account;
+
+        $("accountInfo").innerHTML =
+            "تم العثور على الحساب: <b>" +
+            escapeHTML(account.displayName) +
+            "</b><br>@" +
+            escapeHTML(account.username) +
+            "<br>ID: " + escapeHTML(String(account.userId));
+
+        message("تم ربط الحساب بنجاح");
+
+    } catch (error) {
+        message(error.message, true);
+    } finally {
+        $("linkButton").disabled = false;
+    }
+}
+
+// ===================================
+// CREATE CODE
+// ===================================
+
+async function createCode() {
+    if (!account) {
+        return message("اربط حساب Roblox أولاً", true);
+    }
+
+    $("createButton").disabled = true;
+
+    try {
+        disconnect();
+
+        const data = await api("/api/create-code", {
+            userId: String(account.userId)
+        });
+
+        currentCode = data.code;
+        sessionId = data.sessionId;
+        isInitiator = true;
+
+        $("createdCode").textContent = currentCode;
+        $("createdArea").classList.remove("hidden");
+        $("codeInfo").textContent =
+            "صلاحية الكود: " + data.expiresIn / 60 + " دقائق";
+
+        await connectSocket();
+
+        message("تم إنشاء الجلسة. شارك الكود مع اللاعب الآخر.");
+
+    } catch (error) {
+        message(error.message, true);
+    } finally {
+        $("createButton").disabled = false;
+    }
+}
+
+async function copyCode() {
+    if (!currentCode) return;
+
+    try {
+        await navigator.clipboard.writeText(currentCode);
+        message("تم نسخ الكود");
+    } catch {
+        message("تعذر النسخ من المتصفح", true);
+    }
+}
+
+// ===================================
+// JOIN CODE
+// ===================================
+
+async function joinCode() {
+    const code = $("joinCode").value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+        return message("اكتب كوداً مكوناً من 6 أرقام", true);
+    }
+
+    $("joinButton").disabled = true;
+
+    try {
+        disconnect();
+
+        const data = await api("/api/verify-code", {code});
+
+        sessionId = data.sessionId;
+        isInitiator = false;
+
+        await connectSocket();
+
+        message("تم الانضمام إلى الجلسة");
+
+    } catch (error) {
+        message(error.message, true);
+    } finally {
+        $("joinButton").disabled = false;
+    }
+}
+
+// ===================================
+// WEBSOCKET
+// ===================================
+
+function connectSocket() {
+    return new Promise((resolve, reject) => {
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+        const address =
+            protocol + "//" + location.host +
+            "/voice?sessionId=" + encodeURIComponent(sessionId);
+
+        socket = new WebSocket(address);
+
+        const timeout = setTimeout(() => {
+            reject(new Error("انتهت مهلة الاتصال"));
+            socket.close();
+        }, 10000);
+
+        socket.onopen = () => {
+            clearTimeout(timeout);
+            connected = true;
+            $("connectionStatus").textContent = "متصل";
+            $("micButton").disabled = false;
+            resolve();
+        };
+
+        socket.onerror = () => {
+            clearTimeout(timeout);
+            reject(new Error("تعذر الاتصال بالسيرفر"));
+        };
+
+        socket.onclose = () => {
+            connected = false;
+            $("connectionStatus").textContent = "غير متصل";
+            $("micButton").disabled = true;
+        };
+
+        socket.onmessage = async event => {
+            try {
+                await handleSignal(JSON.parse(event.data));
+            } catch (error) {
+                message(error.message || "خطأ في الاتصال الصوتي", true);
+            }
+        };
+    });
+}
+
+function sendSignal(data) {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify(data));
+    }
+}
+
+// ===================================
+// WEBRTC
+// ===================================
+
+function createPeer() {
+    if (peer) return peer;
+
+    peer = new RTCPeerConnection({
+        iceServers: [
+            {urls:"stun:stun.l.google.com:19302"},
+            {urls:"stun:stun1.l.google.com:19302"}
+        ]
+    });
+
+    remoteStream = new MediaStream();
+    $("remoteAudio").srcObject = remoteStream;
+
+    peer.onicecandidate = event => {
+        if (event.candidate) {
+            sendSignal({
+                type:"ice-candidate",
+                candidate:event.candidate
+            });
+        }
+    };
+
+    peer.ontrack = event => {
+        remoteStream.addTrack(event.track);
+        $("audioStatus").textContent = "يستقبل الصوت";
+        $("remoteAudio").play().catch(() => {
+            message("اضغط على الصفحة للسماح بتشغيل الصوت");
+        });
+    };
+
+    peer.onconnectionstatechange = () => {
+        $("connectionStatus").textContent =
+            peer.connectionState === "connected"
+            ? "الصوت متصل"
+            : peer.connectionState;
+    };
+
+    if (localStream) {
+        localStream.getTracks().forEach(track => {
+            peer.addTrack(track, localStream);
+        });
+    }
+
+    return peer;
+}
+
+async function handleSignal(data) {
+    if (data.type === "connected") {
+        return;
+    }
+
+    if (data.type === "peer-joined") {
+        if (!isInitiator) return;
+
+        const pc = createPeer();
+        const offer = await pc.createOffer();
+
+        await pc.setLocalDescription(offer);
+
+        sendSignal({
+            type:"offer",
+            description:pc.localDescription
+        });
+    }
+
+    if (data.type === "offer") {
+        const pc = createPeer();
+
+        await pc.setRemoteDescription(data.description);
+
+        const answer = await pc.createAnswer();
+
+        await pc.setLocalDescription(answer);
+
+        sendSignal({
+            type:"answer",
+            description:pc.localDescription
+        });
+    }
+
+    if (data.type === "answer") {
+        if (peer) {
+            await peer.setRemoteDescription(data.description);
+        }
+    }
+
+    if (data.type === "ice-candidate") {
+        if (peer && data.candidate) {
+            await peer.addIceCandidate(data.candidate);
+        }
+    }
+
+    if (data.type === "peer-left") {
+        $("audioStatus").textContent = "الطرف الآخر غادر";
+    }
+}
+
+// ===================================
+// MICROPHONE
+// ===================================
+
+async function toggleMic() {
+    if (!connected) {
+        return message("اتصل بجلسة أولاً", true);
+    }
+
+    if (localStream) {
+        localStream.getAudioTracks().forEach(track => {
+            track.enabled = !track.enabled;
+        });
+
+        const enabled = localStream.getAudioTracks()
+            .some(track => track.enabled);
+
+        $("micButton").textContent =
+            enabled ? "كتم المايك" : "تشغيل المايك";
+
+        $("micStatus").textContent =
+            enabled ? "يعمل" : "مكتوم";
+
+        return;
+    }
+
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation:true,
+                noiseSuppression:true,
+                autoGainControl:true
+            },
+            video:false
+        });
+
+        createPeer();
+
+        $("micStatus").textContent = "يعمل";
+        $("micButton").textContent = "كتم المايك";
+
+        message("تم تشغيل المايك");
+
+    } catch (error) {
+        message("لم يتم السماح باستخدام المايك: " + error.message, true);
+    }
+}
+
+// ===================================
+// DISCONNECT
+// ===================================
+
+function disconnect() {
+    if (socket) {
+        socket.close();
+        socket = null;
+    }
+
+    if (peer) {
+        peer.close();
+        peer = null;
+    }
+
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+    }
+
+    if ($("remoteAudio")) {
+        $("remoteAudio").srcObject = null;
+    }
+
+    remoteStream = null;
+    sessionId = "";
+    connected = false;
+
+    $("connectionStatus").textContent = "غير متصل";
+    $("micStatus").textContent = "متوقف";
+    $("audioStatus").textContent = "لا يوجد صوت";
+    $("micButton").textContent = "تشغيل المايك";
+    $("micButton").disabled = true;
+}
+
+// ===================================
+// SECURITY DISPLAY
+// ===================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+checkServer();
+setInterval(checkServer, 15000);
+</script>
+
+</body>
+</html>
